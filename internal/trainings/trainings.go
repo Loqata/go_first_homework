@@ -7,14 +7,14 @@ import (
 	"strings"
 	"time"
 
-    "github.com/Yandex-Practicum/tracker/internal/personaldata"
-    "github.com/Yandex-Practicum/tracker/internal/spentenergy"
+	"github.com/Yandex-Practicum/tracker/internal/personaldata"
+	"github.com/Yandex-Practicum/tracker/internal/spentenergy"
 )
 
 type Training struct {
-	Steps int
+	Steps        int
 	TrainingType string
-	Duration time.Duration
+	Duration     time.Duration
 	personaldata.Personal
 }
 
@@ -28,6 +28,9 @@ func (t *Training) Parse(datastring string) (err error) {
 	if err != nil {
 		return err
 	}
+	if steps <= 0 {
+		return errors.New("количество шагов должно быть больше нуля")
+	}
 	t.Steps = steps
 
 	t.TrainingType = dataParsed[1]
@@ -35,6 +38,9 @@ func (t *Training) Parse(datastring string) (err error) {
 	duration, err := time.ParseDuration(dataParsed[2])
 	if err != nil {
 		return err
+	}
+	if duration <= 0 {
+		return errors.New("длительность должна быть больше нуля")
 	}
 	t.Duration = duration
 
@@ -66,7 +72,7 @@ func (t Training) ActionInfo() (string, error) {
 			"Длительность: %.2f ч.\n"+
 			"Дистанция: %.2f км.\n"+
 			"Скорость: %.2f км/ч\n"+
-			"Сожгли калорий: %.2f",
+			"Сожгли калорий: %.2f\n",
 		t.TrainingType,
 		t.Duration.Hours(),
 		distance,
