@@ -1,8 +1,8 @@
 package spentenergy
 
 import (
-	"time"
 	"errors"
+	"time"
 )
 
 // Основные константы, необходимые для расчетов.
@@ -14,7 +14,7 @@ const (
 )
 
 func WalkingSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if steps < 0 {
+	if steps <= 0 {
 		return 0, errors.New("кол-во шагов не может быть отрицательным")
 	}
 	if weight <= 0 {
@@ -33,7 +33,7 @@ func WalkingSpentCalories(steps int, weight, height float64, duration time.Durat
 }
 
 func RunningSpentCalories(steps int, weight, height float64, duration time.Duration) (float64, error) {
-	if steps < 0 {
+	if steps <= 0 {
 		return 0, errors.New("кол-во шагов не может быть отрицательным")
 	}
 	if weight <= 0 {
@@ -55,7 +55,7 @@ func MeanSpeed(steps int, height float64, duration time.Duration) float64 {
 	if steps < 0 {
 		return 0
 	}
-	if duration <=0 {
+	if duration <= 0 {
 		return 0
 	}
 	distance := Distance(steps, height)
