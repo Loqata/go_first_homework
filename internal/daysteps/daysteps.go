@@ -1,13 +1,61 @@
 package daysteps
 
+import (
+	"errors"
+	"fmt"
+	"strconv"
+	"strings"
+	"time"
+
+    "github.com/Yandex-Practicum/tracker/internal/personaldata"
+    "github.com/Yandex-Practicum/tracker/internal/spentenergy"
+)
+
 type DaySteps struct {
-	// TODO: добавить поля
+	Steps    int
+	Duration time.Duration
+	personaldata.Personal
 }
 
+// Parse парсит строку формата "678,0h50m" и заполняет поля структуры.
 func (ds *DaySteps) Parse(datastring string) (err error) {
-	// TODO: реализовать функцию
+	dataParsed := strings.Split(datastring, ",")
+	if len(dataParsed) != 2 {
+		return errors.New("неверный формат строки: ожидается 2 элемента")
+	}
+
+	steps, err := strconv.Atoi(dataParsed[0])
+	if err != nil {
+		return err
+	}
+	ds.Steps = steps
+
+	duration, err := time.ParseDuration(dataParsed[1])
+	if err != nil {
+		return err
+	}
+	ds.Duration = duration
+
+	return nil
 }
 
+// ActionInfo формирует строку с информацией о прогулке.
 func (ds DaySteps) ActionInfo() (string, error) {
-	// TODO: реализовать функцию
+	distance := spentenergy.Distance(ds.Steps, ds.Height)
+
+	calories, err := spentenergy.WalkingSpentCalories(ds.Steps, ds.Weight, ds.Height, ds.Duration)
+	if err != nil {
+		return "", err
+	}
+
+	info := fmt.Sprintf(
+		"Количество шагов: %d.\n"+
+			"Дистанция составила %.2f км.\n"+
+			"Вы сожгли %.2f ккал.",
+		ds.Steps,
+		distance,
+		calories,
+	)
+
+	return info, nil
 }
